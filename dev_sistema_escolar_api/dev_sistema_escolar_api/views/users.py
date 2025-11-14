@@ -9,12 +9,14 @@ from rest_framework import status
 from rest_framework.response import Response
 from django.contrib.auth.models import Group
 
-class Userme(generics.CreateAPIView):
+class AdminAll(generics.CreateAPIView):
+    #Esta función es esencial para todo donde se requiera autorización de inicio de sesión (token)
     permission_classes = (permissions.IsAuthenticated,)
+    # Invocamos la petición GET para obtener todos los administradores
     def get(self, request, *args, **kwargs):
-        user = request.user
-        #TODO: Regresar perfil del usuario
-        return Response({})
+        admin = Administradores.objects.filter(user__is_active = 1).order_by("id")
+        lista = AdminSerializer(admin, many=True).data
+        return Response(lista, 200)
 
 class AdminView(generics.CreateAPIView):
     #Registrar nuevo usuario
@@ -65,4 +67,3 @@ class AdminView(generics.CreateAPIView):
             return Response({"admin_created_id": admin.id }, 201)
 
         return Response(user.errors, status=status.HTTP_400_BAD_REQUEST)
-

@@ -1,10 +1,10 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FacadeService } from './facade.service';
 import { ErrorsService } from './tools/errors.service';
 import { ValidatorService } from './tools/validator.service';
-import { environment } from 'src/environments/environment';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -36,20 +36,17 @@ export class AlumnosService {
       'rfc': '',
       'edad': '',
       'telefono': '',
-      'ocupacion': ''
+      'ocupacion': '',
     }
   }
 
   //Validación para el formulario
   public validarAlumno(data: any, editar: boolean){
     console.log("Validando alumno... ", data);
-    let error: any = {};
+    let error: any = [];
 
-    //Validaciones
     if(!this.validatorService.required(data["matricula"])){
       error["matricula"] = this.errorService.required;
-    } else if(!/^[0-9]+$/.test(data["matricula"])){
-      error["matricula"] = "La matrícula solo puede contener números.";
     }
 
     if(!this.validatorService.required(data["first_name"])){
@@ -79,22 +76,18 @@ export class AlumnosService {
     }
 
     if(!this.validatorService.required(data["fecha_nacimiento"])){
-    error["fecha_nacimiento"] = this.errorService.required;
-    } else {
-    const fecha = new Date(data["fecha_nacimiento"]);
-    const hoy = new Date();
-    if(fecha > hoy){
-      error["fecha_nacimiento"] = "La fecha de nacimiento no puede ser posterior a hoy.";
+      error["fecha_nacimiento"] = this.errorService.required;
     }
-   }
 
-   if(!this.validatorService.required(data["curp"])){
-    error["curp"] = this.errorService.required;
-  } else if(data["curp"].length !== 18){
-    error["curp"] = "La CURP debe tener exactamente 18 caracteres.";
-  } else if(!/^[A-Za-z0-9]+$/.test(data["curp"])){
-    error["curp"] = "La CURP solo puede contener letras y números, sin caracteres especiales.";
-  }
+    if(!this.validatorService.required(data["curp"])){
+      error["curp"] = this.errorService.required;
+    }else if(!this.validatorService.min(data["curp"], 18)){
+      error["curp"] = this.errorService.min(18);
+      alert("La longitud de caracteres de la CURP es menor, deben ser 18");
+    }else if(!this.validatorService.max(data["curp"], 18)){
+      error["curp"] = this.errorService.max(18);
+      alert("La longitud de caracteres de la CURP es mayor, deben ser 18");
+    }
 
     if(!this.validatorService.required(data["rfc"])){
       error["rfc"] = this.errorService.required;
@@ -126,10 +119,29 @@ export class AlumnosService {
     return error;
   }
 
-  //Registrar alumno
-  public registrarAlumno(data: any): Observable<any>{
-    return this.http.post<any>(`${environment.url_api}/alumno/`, data, httpOptions);
+  //Aquí van los servicios HTTP
+  //Servicio para registrar un nuevo alumno
+  public registrarAlumno (data: any): Observable <any>{
+    // Verificamos si existe el token de sesión
+    const token = this.facadeService.getSessionToken();
+    let headers: HttpHeaders;
+    if (token) {
+      headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token });
+    } else {
+      headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    }
+    return this.http.post<any>(`${environment.url_api}/alumnos/`, data, { headers });
   }
 
+  //Servicio para obtener la lista de alumnos
+  public obtenerListaAlumnos (): Observable<any>{
+    const token = this.facadeService.getSessionToken();
+    let headers: HttpHeaders;
+    if (token) {
+      headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token });
+    } else {
+      headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    }
+    return this.http.get<any>(`${environment.url_api}/lista-alumnos/`, { headers });
+  }
 }
-

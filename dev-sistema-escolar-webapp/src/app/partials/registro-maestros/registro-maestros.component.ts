@@ -59,7 +59,8 @@ export class RegistroMaestrosComponent implements OnInit {
     this.maestro = this.maestrosService.esquemaMaestro();
     // Rol del usuario
     this.maestro.rol = this.rol;
-     console.log("Datos maestro: ", this.maestro);
+
+    console.log("Datos maestro: ", this.maestro);
   }
 
   public regresar(){
@@ -67,25 +68,36 @@ export class RegistroMaestrosComponent implements OnInit {
   }
 
   public registrar(){
+    //Validamos si el formulario está lleno y correcto
     this.errors = {};
     this.errors = this.maestrosService.validarMaestro(this.maestro, this.editar);
     if(Object.keys(this.errors).length > 0){
       return false;
     }
-    // TODO: Aquí va toda la lógica para registrar al maestro
-    console.log("Pasó la validación")
-
-    this.maestrosService.registrarMaestro(this.maestro).subscribe(
-      (response) => {
-        console.log("Maestro registrado:", response);
-        alert("Maestro registrado exitosamente");
-        this.router.navigate(['/']); // Ajusta la ruta según tu proyecto
-      },
-      (error) => {
-        console.error("Error al registrar maestro:", error);
-        alert("Error al registrar el maestro. Verifica los datos.");
-      }
-    );
+    //Validar la contraseña
+    if(this.maestro.password == this.maestro.confirmar_password){
+      this.maestrosService.registrarMaestro(this.maestro).subscribe(
+        (response) => {
+          // Redirigir o mostrar mensaje de éxito
+          alert("Maestro registrado exitosamente");
+          console.log("Maestro registrado: ", response);
+          if(this.token && this.token !== ""){
+            this.router.navigate(["maestros"]);
+          }else{
+            this.router.navigate(["/"]);
+          }
+        },
+        (error) => {
+          // Manejar errores de la API
+          alert("Error al registrar maestro");
+          console.error("Error al registrar maestro: ", error);
+        }
+      );
+    }else{
+      alert("Las contraseñas no coinciden");
+      this.maestro.password="";
+      this.maestro.confirmar_password="";
+    }
 
   }
 

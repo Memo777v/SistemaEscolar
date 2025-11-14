@@ -78,19 +78,31 @@ export class RegistroAdminComponent implements OnInit {
     if(Object.keys(this.errors).length > 0){
       return false;
     }
-    // TODO: Aquí va toda la lógica para registrar al administrador
-    console.log("Pasó la validación");
-    this.administradoresService.registrarAdmin(this.admin).subscribe(
-      (response) => {
-        console.log("Administrador registrado:", response);
-        alert("Administrador registrado exitosamente");
-        this.router.navigate(['/']); // Ajusta la ruta según tu proyecto
-      },
-      (error) => {
-        console.error("Error al registrar administrador:", error);
-        alert("Error al registrar el administrador. Verifica los datos.");
-      }
-    );
+    //Validar la contraseña
+    if(this.admin.password == this.admin.confirmar_password){
+      // Ejecutamos el servicio de registro
+      this.administradoresService.registrarAdmin(this.admin).subscribe(
+        (response) => {
+          // Redirigir o mostrar mensaje de éxito
+          alert("Administrador registrado exitosamente");
+          console.log("Administrador registrado: ", response);
+          if(this.token && this.token !== ""){
+            this.router.navigate(["administrador"]);
+          }else{
+            this.router.navigate(["/"]);
+          }
+        },
+        (error) => {
+          // Manejar errores de la API
+          alert("Error al registrar administrador");
+          console.error("Error al registrar administrador: ", error);
+        }
+      );
+    }else{
+      alert("Las contraseñas no coinciden");
+      this.admin.password="";
+      this.admin.confirmar_password="";
+    }
   }
 
   public actualizar(){

@@ -10,21 +10,23 @@ from rest_framework.response import Response
 from django.contrib.auth.models import Group
 
 
-
-
-
-#Parete de alumnos y maestros
-class AlumnoView(generics.CreateAPIView):
-    #Registrar nuevo alumno
+class AlumnosAll(generics.CreateAPIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    def get(self, request, *args, **kwargs):
+        alumnos = Alumnos.objects.filter(user__is_active = 1).order_by("id")
+        lista = AlumnoSerializer(alumnos, many=True).data
+        
+        return Response(lista, 200)
+    
+class AlumnosView(generics.CreateAPIView):
+    #Registrar nuevo usuario
     @transaction.atomic
     def post(self, request, *args, **kwargs):
 
-        # Serializamos los datos del alumno para volverlo de nuevo JSON
         user = UserSerializer(data=request.data)
-        
         if user.is_valid():
             #Grab user data
-            role = request.data.get('rol', 'Alumno')
+            role = request.data['rol']
             first_name = request.data['first_name']
             last_name = request.data['last_name']
             email = request.data['email']
@@ -43,7 +45,6 @@ class AlumnoView(generics.CreateAPIView):
 
 
             user.save()
-            #Cifrar la contraseña
             user.set_password(password)
             user.save()
 
@@ -51,17 +52,17 @@ class AlumnoView(generics.CreateAPIView):
             group.user_set.add(user)
             user.save()
 
-            #Almacenar los datos adicionales del alumno
+            #Create a profile for the user
             alumno = Alumnos.objects.create(user=user,
                                             matricula= request.data["matricula"],
-                                            curp= request.data.get("curp", "").upper(),
-                                            fecha_nacimiento= request.data.get("fecha_nacimiento"),
-                                            edad= request.data.get("edad"),
-                                            telefono= request.data.get("telefono"),
-                                            rfc= request.data.get("rfc", "").upper(),
-                                            ocupacion= request.data.get("ocupacion"))
+                                            curp= request.data["curp"].upper(),
+                                            rfc= request.data["rfc"].upper(),
+                                            fecha_nacimiento= request.data["fecha_nacimiento"],
+                                            edad= request.data["edad"],
+                                            telefono= request.data["telefono"],
+                                            ocupacion= request.data["ocupacion"])
             alumno.save()
 
-            return Response({"alumno_created_id": alumno.id }, 201)
+            return Response({"Alumno creado con ID: ": alumno.id }, 201)
 
         return Response(user.errors, status=status.HTTP_400_BAD_REQUEST)

@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { FacadeService } from 'src/app/services/facade.service';
 import { Location } from '@angular/common';
 import { AlumnosService } from 'src/app/services/alumnos.service';
+
 @Component({
   selector: 'app-registro-alumnos',
   templateUrl: './registro-alumnos.component.html',
@@ -28,9 +28,8 @@ export class RegistroAlumnosComponent implements OnInit {
   constructor(
     private router: Router,
     private location : Location,
-    private alumnosService: AlumnosService,
     public activatedRoute: ActivatedRoute,
-    private facadeService: FacadeService
+    private alumnosService: AlumnosService
   ) { }
 
   ngOnInit(): void {
@@ -46,26 +45,37 @@ export class RegistroAlumnosComponent implements OnInit {
   }
 
   public registrar(){
-    // Lógica para registrar un nuevo alumno
+    //Validamos si el formulario está lleno y correcto
     this.errors = {};
     this.errors = this.alumnosService.validarAlumno(this.alumno, this.editar);
     if(Object.keys(this.errors).length > 0){
       return false;
     }
-    // TODO: Aquí va toda la lógica para registrar al alumno
-    console.log("Pasó la validación");
 
-    this.alumnosService.registrarAlumno(this.alumno).subscribe(
-      (response) => {
-        console.log("Alumno registrado:", response);
-        alert("Alumno registrado exitosamente");
-        this.router.navigate(['/']); // Ajusta la ruta según tu proyecto
-      },
-      (error) => {
-        console.error("Error al registrar alumno:", error);
-        alert("Error al registrar el alumno. Verifica los datos.");
-      }
-    );
+    // Lógica para registrar un nuevo alumno
+    if(this.alumno.password == this.alumno.confirmar_password){
+      this.alumnosService.registrarAlumno(this.alumno).subscribe(
+        (response) => {
+          // Redirigir o mostrar mensaje de éxito
+          alert("Alumno registrado exitosamente");
+          console.log("Alumno registrado: ", response);
+          if(this.token && this.token !== ""){
+            this.router.navigate(["alumnos"]);
+          }else{
+            this.router.navigate(["/"]);
+          }
+        },
+        (error) => {
+          // Manejar errores de la API
+          alert("Error al registrar alumno");
+          console.error("Error al registrar alumno: ", error);
+        }
+      );
+    }else{
+      alert("Las contraseñas no coinciden");
+      this.alumno.password="";
+      this.alumno.confirmar_password="";
+    }
   }
 
   public actualizar(){

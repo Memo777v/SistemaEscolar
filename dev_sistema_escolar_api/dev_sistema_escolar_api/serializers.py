@@ -17,16 +17,15 @@ class AdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Administradores
         fields = '__all__'
-
-# parte de alumnos y maestros
+        
 class AlumnoSerializer(serializers.ModelSerializer):
-    user = UserSerializer(read_only=True)
+    user=UserSerializer(read_only=True)
     class Meta:
         model = Alumnos
-        fields = '_all_'
+        fields = "__all__"
 
 class MaestroSerializer(serializers.ModelSerializer):
-    user = UserSerializer(read_only=True)
+    user=UserSerializer(read_only=True)
     class Meta:
         model = Maestros
-        fields = '_all_'
+        fields = '__all__'
